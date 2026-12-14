@@ -2,11 +2,11 @@
   --ink: #1a2a24;
   --ink-soft: #3d5248;
   --muted: #6b7f74;
-  --paper: #fff9d2;
-  --paper-deep: #f5edb8;
+  --paper: #fffef6;
+  --paper-deep: #faf6e4;
   --leaf: #1f6b4a;
   --leaf-deep: #145239;
-  --mist: #efe6a8;
+  --mist: #f5efd4;
   --line: rgba(26, 42, 36, 0.12);
   --font-display: "Fraunces", Georgia, serif;
   --font-body: "Sora", "Avenir Next", sans-serif;
@@ -37,7 +37,7 @@ body {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: #fff9d2;
+  background: #fffef6;
 }
 
 a {
@@ -67,11 +67,22 @@ a:hover {
   letter-spacing: -0.02em;
 }
 
+.site-header nav {
+  display: flex;
+  gap: 1.15rem;
+}
+
 .site-header nav a {
   color: var(--ink-soft);
   text-decoration: none;
   font-size: 0.95rem;
   font-weight: 500;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
 }
 
 .site-header nav a[aria-current="page"],
@@ -125,6 +136,9 @@ main {
 }
 
 .cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   animation: rise 0.9s ease 0.32s both;
 }
 
@@ -137,13 +151,24 @@ main {
   font-weight: 500;
   font-size: 0.95rem;
   border-radius: 0.35rem;
-  transition: background 0.2s ease, transform 0.2s ease;
+  transition: background 0.2s ease, transform 0.2s ease, color 0.2s ease;
 }
 
 .cta:hover {
   background: var(--leaf-deep);
   color: #f7fbf8;
   transform: translateY(-1px);
+}
+
+.cta-secondary {
+  background: transparent;
+  color: var(--leaf-deep);
+  border: 1px solid rgba(20, 82, 57, 0.35);
+}
+
+.cta-secondary:hover {
+  background: rgba(20, 82, 57, 0.06);
+  color: var(--leaf-deep);
 }
 
 .feature {
