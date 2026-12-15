@@ -26,20 +26,13 @@
     <header class="policy-intro">
       <p class="eyebrow">Support</p>
       <h1>Contact Us</h1>
-      <p class="lede contact-lede">Send a message and we’ll get back to you by email.</p>
+      <p class="lede contact-lede">
+        Fill this out and we’ll open your email app with a message addressed to
+        <a href="mailto:clc62021@gmail.com">clc62021@gmail.com</a>.
+      </p>
     </header>
 
-    <form class="contact-form" id="contact-form" novalidate>
-      <!--
-        Prefer your FormSubmit hash once you have it:
-        https://formsubmit.co/ajax/YOUR_HASH
-        Until then we use the email AJAX endpoint.
-      -->
-      <input type="hidden" name="_subject" value="Mindli contact inquiry" />
-      <input type="hidden" name="_template" value="table" />
-      <input type="hidden" name="_captcha" value="false" />
-      <input type="text" name="_honey" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" />
-
+    <form class="contact-form" id="contact-form">
       <label class="field">
         <span>Name</span>
         <input type="text" name="name" id="name" required autocomplete="name" />
@@ -57,18 +50,14 @@
 
       <p class="form-status" id="form-status" role="status" aria-live="polite" hidden></p>
 
-      <button type="submit" class="cta" id="submit-btn">Send message</button>
+      <button type="submit" class="cta">Open email to send</button>
     </form>
 
     <script>
       (function () {
-        // Swap to your hash when you have it, e.g. "c277d8d5f1ett209149848e390b9b5cc"
-        var FORMSUBMIT_ID = "clc62021@gmail.com";
-        var endpoint = "https://formsubmit.co/ajax/" + encodeURIComponent(FORMSUBMIT_ID);
-
+        var CONTACT_EMAIL = "clc62021@gmail.com";
         var form = document.getElementById("contact-form");
         var statusEl = document.getElementById("form-status");
-        var submitBtn = document.getElementById("submit-btn");
 
         function setStatus(message, type) {
           statusEl.hidden = false;
@@ -79,63 +68,31 @@
         form.addEventListener("submit", function (event) {
           event.preventDefault();
 
-          if (form._honey && form._honey.value) {
-            setStatus("Message sent. Thanks for reaching out.", "success");
-            form.reset();
-            return;
-          }
-
           if (!form.checkValidity()) {
             form.reportValidity();
             return;
           }
 
-          submitBtn.disabled = true;
-          setStatus("Sending…", "pending");
+          var name = form.name.value.trim();
+          var email = form.email.value.trim();
+          var message = form.message.value.trim();
 
-          var payload = {
-            name: form.name.value.trim(),
-            email: form.email.value.trim(),
-            message: form.message.value.trim(),
-            _subject: "Mindli contact inquiry",
-            _template: "table",
-            _captcha: "false"
-          };
+          var subject = "Mindli contact inquiry from " + name;
+          var body =
+            "Name: " + name + "\n" +
+            "Email: " + email + "\n\n" +
+            message;
 
-          fetch(endpoint, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Accept: "application/json"
-            },
-            body: JSON.stringify(payload)
-          })
-            .then(function (response) {
-              return response.json().then(function (data) {
-                return { ok: response.ok, data: data };
-              });
-            })
-            .then(function (result) {
-              if (result.ok && result.data && result.data.success !== "false") {
-                setStatus("Message sent. We’ll reply to the email you provided.", "success");
-                form.reset();
-                return;
-              }
+          var mailto =
+            "mailto:" + encodeURIComponent(CONTACT_EMAIL) +
+            "?subject=" + encodeURIComponent(subject) +
+            "&body=" + encodeURIComponent(body);
 
-              var detail =
-                (result.data && (result.data.message || result.data.error)) ||
-                "Something went wrong. Please try again or email clc62021@gmail.com.";
-              setStatus(detail, "error");
-            })
-            .catch(function () {
-              setStatus(
-                "Couldn’t reach the form service. Email us directly at clc62021@gmail.com.",
-                "error"
-              );
-            })
-            .finally(function () {
-              submitBtn.disabled = false;
-            });
+          window.location.href = mailto;
+          setStatus(
+            "Your email app should open next. If it doesn’t, email us at " + CONTACT_EMAIL + ".",
+            "success"
+          );
         });
       })();
     </script>
