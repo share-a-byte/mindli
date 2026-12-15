@@ -29,40 +29,114 @@
       <p class="lede contact-lede">Send a message and we’ll get back to you by email.</p>
     </header>
 
-    <form
-      class="contact-form"
-      action="https://formsubmit.co/clc62021@gmail.com"
-      method="POST"
-    >
+    <form class="contact-form" id="contact-form" novalidate>
+      <!--
+        Prefer your FormSubmit hash once you have it:
+        https://formsubmit.co/ajax/YOUR_HASH
+        Until then we use the email AJAX endpoint.
+      -->
       <input type="hidden" name="_subject" value="Mindli contact inquiry" />
       <input type="hidden" name="_template" value="table" />
       <input type="hidden" name="_captcha" value="false" />
-      <input type="hidden" name="_next" id="form-next" value="thanks.html" />
       <input type="text" name="_honey" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
       <label class="field">
         <span>Name</span>
-        <input type="text" name="name" required autocomplete="name" />
+        <input type="text" name="name" id="name" required autocomplete="name" />
       </label>
 
       <label class="field">
         <span>Email</span>
-        <input type="email" name="email" required autocomplete="email" />
+        <input type="email" name="email" id="email" required autocomplete="email" />
       </label>
 
       <label class="field">
         <span>Message</span>
-        <textarea name="message" rows="6" required></textarea>
+        <textarea name="message" id="message" rows="6" required></textarea>
       </label>
 
-      <button type="submit" class="cta">Send message</button>
+      <p class="form-status" id="form-status" role="status" aria-live="polite" hidden></p>
+
+      <button type="submit" class="cta" id="submit-btn">Send message</button>
     </form>
+
     <script>
       (function () {
-        var next = document.getElementById("form-next");
-        if (next) {
-          next.value = new URL("thanks.html", window.location.href).href;
+        // Swap to your hash when you have it, e.g. "c277d8d5f1ett209149848e390b9b5cc"
+        var FORMSUBMIT_ID = "clc62021@gmail.com";
+        var endpoint = "https://formsubmit.co/ajax/" + encodeURIComponent(FORMSUBMIT_ID);
+
+        var form = document.getElementById("contact-form");
+        var statusEl = document.getElementById("form-status");
+        var submitBtn = document.getElementById("submit-btn");
+
+        function setStatus(message, type) {
+          statusEl.hidden = false;
+          statusEl.textContent = message;
+          statusEl.className = "form-status form-status--" + type;
         }
+
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+
+          if (form._honey && form._honey.value) {
+            setStatus("Message sent. Thanks for reaching out.", "success");
+            form.reset();
+            return;
+          }
+
+          if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+          }
+
+          submitBtn.disabled = true;
+          setStatus("Sending…", "pending");
+
+          var payload = {
+            name: form.name.value.trim(),
+            email: form.email.value.trim(),
+            message: form.message.value.trim(),
+            _subject: "Mindli contact inquiry",
+            _template: "table",
+            _captcha: "false"
+          };
+
+          fetch(endpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json"
+            },
+            body: JSON.stringify(payload)
+          })
+            .then(function (response) {
+              return response.json().then(function (data) {
+                return { ok: response.ok, data: data };
+              });
+            })
+            .then(function (result) {
+              if (result.ok && result.data && result.data.success !== "false") {
+                setStatus("Message sent. We’ll reply to the email you provided.", "success");
+                form.reset();
+                return;
+              }
+
+              var detail =
+                (result.data && (result.data.message || result.data.error)) ||
+                "Something went wrong. Please try again or email clc62021@gmail.com.";
+              setStatus(detail, "error");
+            })
+            .catch(function () {
+              setStatus(
+                "Couldn’t reach the form service. Email us directly at clc62021@gmail.com.",
+                "error"
+              );
+            })
+            .finally(function () {
+              submitBtn.disabled = false;
+            });
+        });
       })();
     </script>
   </main>
